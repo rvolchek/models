@@ -1,11 +1,37 @@
 #!/bin/sh
 # Pre-commit check for this repo. ~/.claude/hooks/worktree-guard.py runs it before
 # Claude commits in a worktree, and blocks the commit if it fails.
-# Runs the tests in tests/ with pytest. Passes when tests/ has no test files yet.
+# - Always: every .py file must compile and every .ipynb file must be valid JSON.
+#   This uses only the Python standard library, so nothing has to be installed.
+# - If pytest is installed (for example in the cluster workspace): also run every tests/
+#   folder, for example nanogpt-stoics-canary/tests/.
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
-if ! ls tests/test_*.py >/dev/null 2>&1; then
-  echo "SKIP no tests in tests/ yet"
-  exit 0
+python3 - <<'EOF' || exit 1
+import json, pathlib, sys
+bad = []
+for p in pathlib.Path(".").rglob("*"):
+    if ".git" in p.parts or ".claude" in p.parts or not p.is_file():
+        continue
+    try:
+        if p.suffix == ".py":
+            compile(p.read_text(encoding="utf-8"), str(p), "exec")
+        elif p.suffix == ".ipynb":
+            json.load(open(p))
+    except Exception as e:
+        bad.append(f"{p}: {e}")
+print("\n".join(bad) if bad else "PASS syntax: all .py files compile, all notebooks are valid JSON")
+sys.exit(1 if bad else 0)
+EOF
+if python3 -c "import pytest" 2>/dev/null; then
+  dirs=$(find . -path ./.git -prune -o -path ./.claude -prune -o -type d -name tests -print)
+  [ -n "$dirs" ] || { echo "SKIP no tests/ folders yet"; exit 0; }
+  # shellcheck disable=SC2086
+  python3 -m pytest -q $dirs
+  rc=$?
+  # pytest exit code 5 means no tests were collected, for example an empty test file.
+  [ "$rc" -eq 5 ] && { echo "SKIP no tests collected"; exit 0; }
+  exit "$rc"
+else
+  echo "SKIP tests: pytest is not installed here. Run the tests in the cluster workspace."
 fi
-python3 -m pytest -q tests
