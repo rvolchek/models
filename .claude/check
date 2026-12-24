@@ -1,0 +1,11 @@
+#!/bin/sh
+# Pre-commit check for this repo. ~/.claude/hooks/worktree-guard.py runs it before
+# Claude commits in a worktree, and blocks the commit if it fails.
+# Runs the tests in tests/ with pytest. Passes when tests/ has no test files yet.
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if ! ls tests/test_*.py >/dev/null 2>&1; then
+  echo "SKIP no tests in tests/ yet"
+  exit 0
+fi
+python3 -m pytest -q tests

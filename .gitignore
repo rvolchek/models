@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.DS_Store
+# Compiled pipeline specs are build output
+*.pipeline.yaml
+# Claude Code worktrees and the local approved-file list
+.claude/worktrees/
+.claude/approved-files.txt
