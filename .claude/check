@@ -3,7 +3,8 @@
 # Claude commits in a worktree, and blocks the commit if it fails.
 # - Always: every .py file must compile and every .ipynb file must be valid JSON.
 #   This uses only the Python standard library, so nothing has to be installed.
-# - If pytest is installed (for example in the cluster workspace): also run tests/.
+# - If pytest is installed (for example in the cluster workspace): also run every tests/
+#   folder, for example nanogpt-stoics-canary/tests/.
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
 python3 - <<'EOF' || exit 1
@@ -23,8 +24,10 @@ print("\n".join(bad) if bad else "PASS syntax: all .py files compile, all notebo
 sys.exit(1 if bad else 0)
 EOF
 if python3 -c "import pytest" 2>/dev/null; then
-  ls tests/test_*.py >/dev/null 2>&1 || { echo "SKIP no tests in tests/ yet"; exit 0; }
-  python3 -m pytest -q tests
+  dirs=$(find . -path ./.git -prune -o -path ./.claude -prune -o -type d -name tests -print)
+  [ -n "$dirs" ] || { echo "SKIP no tests/ folders yet"; exit 0; }
+  # shellcheck disable=SC2086
+  python3 -m pytest -q $dirs
   rc=$?
   # pytest exit code 5 means no tests were collected, for example an empty test file.
   [ "$rc" -eq 5 ] && { echo "SKIP no tests collected"; exit 0; }

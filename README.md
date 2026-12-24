@@ -3,7 +3,7 @@
 Kubeflow Pipelines that train and serve small models on a single-node k3s cluster.
 The cluster is defined in [k8s-cluster-experimentation](https://github.com/rvolchek/k8s-cluster-experimentation).
 
-## nanogpt
+## nanogpt-stoics-canary
 
 A nanoGPT-sized GPT-2 model, trained and served by one pipeline with four steps:
 
@@ -23,16 +23,16 @@ models/
 ├── .gitignore
 ├── .claude/
 │   └── check                            runs the tests before a commit
-├── nanogpt/
-│   ├── nanogpt_training_pipeline.ipynb  submits and checks the pipeline
-│   ├── nanogpt_training_pipeline.py     the 4 steps wired together
-│   └── components/
-│       ├── prep_data.py                 step 1: text to tokens
-│       ├── train.py                     step 2: train on the GPU
-│       ├── package.py                   step 3: save the model to SeaweedFS
-│       └── deploy.py                    step 4: serve it with KServe
-└── tests/
-    └── test_pipeline.py                 checks the steps, their order and the GPU request
+└── nanogpt-stoics-canary/
+    ├── nanogpt_training_pipeline.ipynb  submits and checks the pipeline
+    ├── nanogpt_training_pipeline.py     the 4 steps wired together
+    ├── components/
+    │   ├── prep_data.py                 step 1: text to tokens
+    │   ├── train.py                     step 2: train on the GPU
+    │   ├── package.py                   step 3: save the model to SeaweedFS
+    │   └── deploy.py                    step 4: serve it with KServe
+    └── tests/
+        └── test_pipeline.py             checks the steps, their order and the GPU request
 ```
 
 ## Cluster requirements
